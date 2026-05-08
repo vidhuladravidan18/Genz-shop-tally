@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GenZ Petty Shop</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --font-sans:'Outfit',sans-serif;
+  --font-mono:'Space Mono',monospace;
+  --c1:#2D0A6B;
+  --c2:#7C3AED;
+  --c3:#A855F7;
+  --c4:#EDE9FE;
+  --c5:#F5F0FF;
+  --accent:#C084FC;
+  --white:#fff;
+  --border:1px solid #DDD6FE;
+  --border-radius-md:8px;
+  --border-radius-lg:12px;
+  --text-primary:#1E0050;
+  --text-secondary:#6B5B8A;
+  --shadow:0 2px 12px rgba(124,58,237,0.10);
+}
+body{background:var(--c5);font-family:var(--font-sans);color:var(--text-primary);font-size:15px}
+.app{max-width:960px;margin:0 auto;padding:0 0 2rem}
+
+/* TOPBAR */
+.topbar{background:linear-gradient(135deg,var(--c1) 0%,var(--c2) 100%);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+.topbar h1{font-size:18px;font-weight:700;letter-spacing:.5px;font-family:var(--font-sans)}
+.clock{font-size:14px;opacity:.9;font-family:var(--font-mono)}
+.date-line{font-size:12px;opacity:.7;margin-top:2px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.reset-btn{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.4);color:#fff;padding:6px 14px;border-radius:var(--border-radius-md);cursor:pointer;font-size:13px;font-weight:500;transition:background .15s}
+.reset-btn:hover{background:rgba(255,255,255,0.25)}
+
+/* SHARE BTN */
+.share-btn{background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.45);color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:background .15s;flex-shrink:0}
+.share-btn:hover{background:rgba(255,255,255,0.32)}
+
+/* TABS */
+.tabs{display:flex;gap:3px;padding:12px 12px 0;background:linear-gradient(135deg,var(--c1) 0%,var(--c2) 100%);flex-wrap:wrap}
+.tab{padding:9px 16px;border:none;background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.75);cursor:pointer;font-size:14px;border-radius:8px 8px 0 0;font-weight:500;transition:all .15s;font-family:var(--font-sans)}
+.tab.active{background:var(--c5);color:var(--c1);font-weight:600}
+
+/* PAGES */
+.page{display:none;padding:18px}
+.page.active{display:block}
+
+/* SECTION TITLE */
+.sec-title{background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;padding:9px 16px;font-size:14px;font-weight:600;border-radius:var(--border-radius-md) var(--border-radius-md) 0 0;margin-top:18px;display:flex;align-items:center;justify-content:space-between}
+.card{background:var(--white);border:var(--border);border-radius:0 0 var(--border-radius-lg) var(--border-radius-lg);overflow:hidden;box-shadow:var(--shadow)}
+
+/* METRICS */
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.metric{background:var(--white);border:var(--border);border-radius:var(--border-radius-lg);padding:14px 16px;box-shadow:var(--shadow);transition:transform .15s}
+.metric:hover{transform:translateY(-2px)}
+.metric-label{font-size:12px;color:var(--text-secondary);margin-bottom:5px;font-weight:500;text-transform:uppercase;letter-spacing:.5px}
+.metric-value{font-size:22px;font-weight:700;color:var(--c1);font-family:var(--font-mono)}
+.metric-value.accent{color:var(--c2)}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;padding:9px 11px;text-align:center;font-weight:600;font-size:13px}
+td{padding:8px 11px;text-align:center;border-bottom:1px solid #EDE9FE;color:var(--text-primary)}
+tr:nth-child(even) td{background:#FAF8FF}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#F0EBFF}
+
+/* INPUTS */
+select,input[type=text],input[type=number]{width:100%;padding:6px 9px;border:var(--border);border-radius:var(--border-radius-md);font-size:14px;background:var(--white);color:var(--text-primary);font-family:var(--font-sans);outline:none;transition:border .15s}
+select:focus,input:focus{border-color:var(--c2);box-shadow:0 0 0 2px rgba(124,58,237,0.1)}
+
+/* BADGES */
+.badge-ok{background:#ECFDF5;color:#065F46;font-size:12px;padding:3px 10px;border-radius:20px;display:inline-block;font-weight:500}
+.badge-low{background:#FEF2F2;color:#991B1B;font-size:12px;padding:3px 10px;border-radius:20px;display:inline-block;font-weight:500}
+.badge-warn{background:#FFFBEB;color:#92400E;font-size:12px;padding:3px 10px;border-radius:20px;display:inline-block;font-weight:500}
+.danger-icon{color:var(--c2);font-size:15px}
+
+/* BUTTONS */
+.btn{background:linear-gradient(135deg,var(--c2),var(--c3));color:#fff;border:none;padding:8px 18px;border-radius:var(--border-radius-md);cursor:pointer;font-size:14px;font-weight:600;font-family:var(--font-sans);transition:opacity .15s;box-shadow:0 2px 8px rgba(124,58,237,0.25)}
+.btn:hover{opacity:.88}
+.btn-sm{font-size:12px;padding:4px 11px;background:var(--c1);color:#fff;border:none;border-radius:var(--border-radius-md);cursor:pointer;font-family:var(--font-sans);font-weight:500}
+.btn-del{font-size:12px;padding:4px 11px;background:#DC2626;color:#fff;border:none;border-radius:var(--border-radius-md);cursor:pointer;font-family:var(--font-sans);font-weight:500}
+.btn-del:hover{background:#B91C1C}
+.btn-ghost{background:transparent;color:var(--c2);border:1px solid var(--c2);padding:6px 14px;border-radius:var(--border-radius-md);cursor:pointer;font-size:13px;font-family:var(--font-sans)}
+
+/* TAGS */
+.tag-cash{background:#ECFDF5;color:#065F46;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.tag-upi{background:#EFF6FF;color:#1E40AF;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.row-accent td:first-child{border-left:3px solid var(--c2)}
+input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--c2)}
+
+/* PURCHASE DIALOG */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(30,0,80,0.45);z-index:1000;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:var(--border-radius-lg);padding:28px;min-width:340px;max-width:95vw;box-shadow:0 8px 32px rgba(124,58,237,0.25);border:var(--border)}
+.modal h3{color:var(--c1);font-size:16px;font-weight:700;margin-bottom:18px}
+.modal label{font-size:14px;color:var(--text-secondary);display:block;margin-bottom:4px;font-weight:500}
+.modal input{margin-bottom:14px}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+
+/* EXPORT BTN */
+.export-btn{background:linear-gradient(135deg,#059669,#10B981);color:#fff;border:none;padding:7px 16px;border-radius:var(--border-radius-md);cursor:pointer;font-size:13px;font-weight:600;font-family:var(--font-sans);display:flex;align-items:center;gap:6px}
+.export-btn:hover{opacity:.88}
+
+/* HISTORY PAGE */
+.history-day{background:var(--white);border:var(--border);border-radius:var(--border-radius-lg);padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
+.history-day-header{display:flex;justify-content:space-between;align-items:center;font-weight:600;color:var(--c1);margin-bottom:8px;font-size:15px}
+.history-stats{display:flex;gap:20px;flex-wrap:wrap}
+.history-stat{font-size:13px;color:var(--text-secondary)}
+.history-stat span{color:var(--c2);font-weight:700;font-family:var(--font-mono)}
+
+.purchase-metric{background:linear-gradient(135deg,#4C1D95,#7C3AED);color:#fff;border-radius:var(--border-radius-lg);padding:14px 16px;box-shadow:0 2px 12px rgba(124,58,237,0.2)}
+.purchase-metric .metric-label{color:rgba(255,255,255,0.8)}
+.purchase-metric .metric-value{color:#fff}
+.purchase-add-btn{background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.4);color:#fff;padding:4px 12px;border-radius:var(--border-radius-md);cursor:pointer;font-size:12px;font-weight:600;margin-top:8px;font-family:var(--font-sans)}
+.purchase-add-btn:hover{background:rgba(255,255,255,0.3)}
+
+/* STOCK NAME EDITABLE */
+.stock-name-input{min-width:110px;font-weight:500}
+
+/* NO DATA */
+.no-data{color:var(--text-secondary);font-style:italic;padding:14px}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <h1>🛒 GenZ Petty Shop</h1>
+      <div class="date-line" id="dateStr"></div>
+    </div>
+    <div class="topbar-right">
+      <div class="clock" id="clockEl"></div>
+      <button class="reset-btn" onclick="resetDay()">Reset Day</button>
+      <button class="share-btn" title="Share this page" onclick="sharePage()">🔗</button>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs" id="tabBar">
+    <button class="tab active" onclick="showPage(0)" onkeydown="tabKeyNav(event,0)">🧾 Billing</button>
+    <button class="tab" onclick="showPage(1)" onkeydown="tabKeyNav(event,1)">📦 Stock</button>
+    <button class="tab" onclick="showPage(2)" onkeydown="tabKeyNav(event,2)">📋 Report</button>
+    <button class="tab" onclick="showPage(3)" onkeydown="tabKeyNav(event,3)">📅 History</button>
+    <button class="tab" onclick="showPage(4)" onkeydown="tabKeyNav(event,4)">📊 Dashboard</button>
+  </div>
+
+  <!-- PAGE 0: BILLING -->
+  <div class="page active" id="page0">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div class="sec-title" style="margin:0;border-radius:var(--border-radius-md)">New Bill Entry</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn" style="background:linear-gradient(135deg,#059669,#10B981)" onclick="printCurrentBill()" title="Print current bill">🖨️ Print</button>
+        <button class="btn" onclick="addBillRow()">+ Add Item</button>
+      </div>
+    </div>
+    <div class="card">
+      <table id="billTable">
+        <thead><tr>
+          <th style="width:30px">#</th>
+          <th>Particular</th>
+          <th>Qty</th>
+          <th>Amount</th>
+          <th>Disc (Rs.)</th>
+          <th>Disc %</th>
+          <th>Final</th>
+          <th></th>
+        </tr></thead>
+        <tbody id="billBody"></tbody>
+      </table>
+    </div>
+    <div style="background:var(--white);border:var(--border);border-radius:var(--border-radius-lg);padding:14px 18px;margin-top:12px;box-shadow:var(--shadow);display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+      <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end">
+        <div>
+          <label style="font-size:12px;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px">Mode of Payment</label>
+          <select id="billPaymentSelect" style="min-width:120px;padding:7px 10px;border:var(--border);border-radius:var(--border-radius-md);font-size:14px;font-weight:600;color:var(--c1);font-family:var(--font-sans)">
+            <option value="Cash">Cash</option>
+            <option value="UPI">UPI</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px">Total Amount</label>
+          <div id="billTotalDisplay" style="font-size:18px;font-weight:700;color:var(--c2);font-family:var(--font-mono)">Rs. 0.00</div>
+        </div>
+        <div id="billSummary" style="font-size:13px;color:var(--text-secondary)"></div>
+      </div>
+      <button class="btn" onclick="saveBill()">Save Bill</button>
+    </div>
+    <div class="sec-title" style="margin-top:20px">Billing History (Today)</div>
+    <div class="card">
+      <table>
+        <thead><tr><th>#</th><th>Bill ID</th><th>Items</th><th>Qty</th><th>Amount</th><th>Discount</th><th>Payment</th><th>Final</th><th>Action</th></tr></thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PAGE 1: STOCK -->
+  <div class="page" id="page1">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div class="sec-title" style="margin:0;border-radius:var(--border-radius-md)">Stock List</div>
+      <button class="btn" onclick="addStockRow()">+ Add Item</button>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr>
+          <th style="width:36px">Restock</th>
+          <th>Item Name</th>
+          <th>Unit Price (Rs.)</th>
+          <th>Current Stock</th>
+          <th>Stock No.</th>
+          <th>Min Level</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr></thead>
+        <tbody id="stockBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PAGE 2: REPORT -->
+  <div class="page" id="page2">
+    <div class="sec-title">Items Flagged for Restock</div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Alert</th><th>Item</th><th>Current Stock</th><th>Min Level</th><th>Units to Order</th><th>Est. Cost (Rs.)</th><th>Restocked?</th></tr></thead>
+        <tbody id="restockBody"></tbody>
+      </table>
+    </div>
+    <div class="sec-title" style="margin-top:20px">Business Report Summary</div>
+    <div class="card">
+      <table id="reportTable">
+        <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+        <tbody id="reportBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PAGE 3: HISTORY -->
+  <div class="page" id="page3">
+    <div class="sec-title" style="margin-top:0">Bill History</div>
+    <div style="background:var(--white);border:var(--border);border-radius:0 0 var(--border-radius-lg) var(--border-radius-lg);padding:14px;box-shadow:var(--shadow)">
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px">All saved bills are listed below. Click on a <b>Total Amount</b> to view purchase details.</p>
+      <div id="historyBillList"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 4: DASHBOARD -->
+  <div class="page" id="page4">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px 0">
+      <button class="export-btn" onclick="exportToExcel()">📥 Export to Excel</button>
+    </div>
+    <div class="metric-grid" id="metricGrid"></div>
+  </div>
+</div>
+
+<!-- BILL DETAIL DIALOG -->
+<div class="modal-bg" id="billDetailModal" onclick="closeBillDetail(event)">
+  <div class="modal" style="min-width:360px;max-width:500px" onclick="event.stopPropagation()">
+    <h3>🧾 Bill Details</h3>
+    <div id="billDetailContent"></div>
+    <div class="modal-btns" style="margin-top:16px">
+      <button class="btn-ghost" onclick="closeBillDetailModal()">Close</button>
+      <button class="btn" style="background:linear-gradient(135deg,#059669,#10B981)" onclick="printBillDetail()">🖨️ Print Bill</button>
+    </div>
+  </div>
+</div>
+
+<!-- PURCHASE DIALOG -->
+<div class="modal-bg" id="purchaseModal">
+  <div class="modal">
+    <h3>💰 Add Stock Purchase Amount</h3>
+    <label>Amount Spent (Rs.)</label>
+    <input type="number" id="purchaseAmt" placeholder="0.00" min="0" style="margin-bottom:18px">
+    <div class="modal-btns">
+      <button class="btn-ghost" onclick="closePurchaseModal()">Cancel</button>
+      <button class="btn" onclick="savePurchase()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let state = JSON.parse(localStorage.getItem('genz_v2') || 'null') || {
+  stock: [
+    {id:1,name:'Pen',price:10,initial:50,min:10,restock:false},
+    {id:2,name:'Pencil',price:5,initial:100,min:20,restock:false},
+    {id:3,name:'Eraser',price:5,initial:80,min:15,restock:false},
+    {id:4,name:'Notebook (S)',price:25,initial:40,min:8,restock:false},
+    {id:5,name:'Notebook (L)',price:50,initial:30,min:5,restock:false},
+    {id:6,name:'Scale',price:15,initial:60,min:10,restock:false},
+    {id:7,name:'Sharpener',price:8,initial:70,min:15,restock:false},
+    {id:8,name:'Stapler',price:120,initial:15,min:3,restock:false},
+    {id:9,name:'Glue Stick',price:30,initial:35,min:7,restock:false},
+    {id:10,name:'Highlighter',price:40,initial:25,min:5,restock:false},
+  ],
+  bills: [],
+  billGroups: [],
+  billRows: [{id:Date.now(),item:'',qty:1,discAmt:0,payment:'Cash'}],
+  lastDay: new Date().toDateString(),
+  nextId: 11,
+  nextBillId: 1,
+  nextCustomerId: 1,
+  purchases: [],
+  history: []
+};
+
+function save(){try{localStorage.setItem('genz_v2',JSON.stringify(state))}catch(e){}}
+function soldQty(name){return state.bills.filter(b=>b.item===name).reduce((s,b)=>s+b.qty,0);}
+function currentStock(s){return s.initial - soldQty(s.name);}
+function fmtRs(n){return 'Rs. '+Number(n).toFixed(2);}
+
+/* CLOCK */
+function clock(){
+  const now=new Date();
+  document.getElementById('clockEl').textContent=now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  document.getElementById('dateStr').textContent=now.toLocaleDateString('en-IN',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+}
+setInterval(clock,1000); clock();
+
+/* TABS */
+function showPage(i){
+  document.querySelectorAll('.page').forEach((p,j)=>p.classList.toggle('active',j===i));
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  render();
+}
+
+/* RESET DAY - saves history */
+function resetDay(){
+  if(!confirm('Reset daily data? Bills will be cleared and saved to History.')) return;
+  const now=new Date();
+  const dayLabel=now.toLocaleDateString('en-IN',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  const total=state.bills.reduce((s,b)=>s+b.final,0);
+  const billCount=state.bills.length;
+  if(billCount>0){
+    state.history.unshift({date:dayLabel,total,billCount,ts:Date.now()});
+  }
+  state.bills=[];
+  state.billGroups=[];
+  state.billRows=[{id:Date.now(),item:'',qty:1,discAmt:0,payment:'Cash'}];
+  state.lastDay=now.toDateString();
+  save(); render();
+}
+
+/* RENDER ALL */
+function render(){renderDashboard();renderBilling();renderStock();renderRestock();renderHistory();}
+
+/* DASHBOARD */
+function renderDashboard(){
+  const cash=state.bills.filter(b=>b.payment==='Cash').reduce((s,b)=>s+b.final,0);
+  const upi=state.bills.filter(b=>b.payment==='UPI').reduce((s,b)=>s+b.final,0);
+  const total=state.bills.reduce((s,b)=>s+b.final,0);
+  const totalPurchases=state.purchases.reduce((s,p)=>s+(Number(p.amt)||0),0);
+  document.getElementById('metricGrid').innerHTML=`
+    <div class="metric"><div class="metric-label">Total Revenue</div><div class="metric-value accent">${fmtRs(total)}</div></div>
+    <div class="metric"><div class="metric-label">Cash</div><div class="metric-value">${fmtRs(cash)}</div></div>
+    <div class="metric"><div class="metric-label">UPI</div><div class="metric-value">${fmtRs(upi)}</div></div>
+    <div class="metric"><div class="metric-label">Bills Today</div><div class="metric-value">${state.bills.length}</div></div>
+    <div class="purchase-metric metric">
+      <div class="metric-label">Stock Purchases Spent</div>
+      <div class="metric-value">${fmtRs(totalPurchases)}</div>
+      <button class="purchase-add-btn" onclick="openPurchaseModal()">+ Add Purchase</button>
+    </div>
+  `;
+}
+
+/* BILLING */
+function renderBilling(){
+  const datalistOpts=state.stock.map(s=>`<option value="${s.name}" data-price="${s.price}">${s.name} — Rs.${s.price}</option>`).join('');
+  // Ensure datalist exists
+  let dl=document.getElementById('stockDatalist');
+  if(!dl){
+    dl=document.createElement('datalist');
+    dl.id='stockDatalist';
+    document.body.appendChild(dl);
+  }
+  dl.innerHTML=datalistOpts;
+
+  document.getElementById('billBody').innerHTML=state.billRows.map((row,i)=>{
+    const stk=state.stock.find(s=>s.name===row.item);
+    const unitPrice=stk?stk.price:0;
+    const amt=unitPrice*row.qty;
+    const discAmt=Number(row.discAmt)||0;
+    const discPct=amt>0?((discAmt/amt)*100).toFixed(1):0;
+    const final=Math.max(0,amt-discAmt);
+    return `<tr>
+      <td>${i+1}</td>
+      <td style="position:relative">
+        <input type="text" list="stockDatalist" value="${row.item}" placeholder="Type to search..." style="min-width:130px"
+          oninput="onParticularInput(${row.id},this.value)"
+          onchange="onParticularChange(${row.id},this.value)"
+          onkeydown="billInputKeyNav(event,${i},'particular')"
+        >
+      </td>
+      <td><input type="number" min="1" value="${row.qty}" style="width:58px" onchange="updateBillRow(${row.id},'qty',+this.value||1)" onkeydown="billInputKeyNav(event,${i},'qty')"></td>
+      <td>Rs. ${amt.toFixed(2)}</td>
+      <td><input type="number" min="0" value="${discAmt}" style="width:68px" onchange="updateBillRow(${row.id},'discAmt',+this.value||0)" onkeydown="billInputKeyNav(event,${i},'disc')"></td>
+      <td>${discPct}%</td>
+      <td style="font-weight:600;color:var(--c1)">Rs. ${final.toFixed(2)}</td>
+      <td><button class="btn-del" onclick="removeBillRow(${row.id})">Delete</button></td>
+    </tr>`;
+  }).join('');
+
+  const totAmt=state.billRows.reduce((s,row)=>{const stk=state.stock.find(x=>x.name===row.item);return s+(stk?stk.price*row.qty:0);},0);
+  const totDisc=state.billRows.reduce((s,r)=>s+(Number(r.discAmt)||0),0);
+  const totFinal=Math.max(0,totAmt-totDisc);
+  document.getElementById('billTotalDisplay').textContent=fmtRs(totFinal);
+  document.getElementById('billSummary').innerHTML=totDisc>0?`Discount: <b>Rs. ${totDisc.toFixed(2)}</b>`:'';
+
+  // Today's billing history — show grouped bills
+  if(!state.billGroups) state.billGroups=[];
+  document.getElementById('historyBody').innerHTML=state.billGroups.length?state.billGroups.map((g,i)=>{
+    const tag2=g.payment==='Cash'?'tag-cash':g.payment==='UPI'?'tag-upi':'';
+    const itemNames=g.items.map(it=>it.item).join(', ');
+    const totalQty=g.items.reduce((s,it)=>s+it.qty,0);
+    return `<tr>
+      <td>${i+1}</td>
+      <td style="font-weight:600;color:var(--c2)">
+        <button onclick="showBillDetailByGroup(${g.groupId})" style="background:none;border:none;color:var(--c2);font-weight:700;cursor:pointer;text-decoration:underline;padding:0;font-family:var(--font-sans);font-size:14px" title="Click to view bill details">#CUST-${String(g.customerId).padStart(3,'0')}</button>
+      </td>
+      <td style="text-align:left;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${itemNames}</td>
+      <td>${totalQty}</td>
+      <td>${fmtRs(g.totalAmt)}</td><td>${fmtRs(g.totalDisc)}</td>
+      <td><span class="${tag2}">${g.payment}</span></td>
+      <td style="font-weight:600">
+        <button onclick="showBillDetailByGroup(${g.groupId})" style="background:none;border:none;color:var(--c1);font-weight:700;cursor:pointer;text-decoration:underline;padding:0;font-family:var(--font-mono);font-size:14px" title="Click to view bill details">${fmtRs(g.totalFinal)}</button>
+      </td>
+      <td><button class="btn-del" onclick="deleteBillGroup(${g.groupId})">Delete</button></td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="9" class="no-data">No bills saved yet today</td></tr>';
+}
+
+function addBillRow(){state.billRows.push({id:Date.now(),item:'',qty:1,discAmt:0,payment:'Cash'});renderBilling();}
+function removeBillRow(id){if(state.billRows.length===1){alert('Need at least one row');return;}state.billRows=state.billRows.filter(r=>r.id!==id);renderBilling();}
+function updateBillRow(id,field,val){const r=state.billRows.find(r=>r.id===id);if(r){r[field]=val;renderBilling();}}
+
+function deleteBillGroup(groupId){
+  if(!confirm('Delete this saved bill?')) return;
+  const grp=state.billGroups.find(g=>g.groupId===groupId);
+  if(grp){state.bills=state.bills.filter(b=>!grp.billIds.includes(b.id));}
+  state.billGroups=(state.billGroups||[]).filter(g=>g.groupId!==groupId);
+  // Also remove from history page
+  state.history=(state.history||[]).filter(h=>h.groupId!==groupId);
+  save(); render();
+}
+
+function deleteBill(id){
+  if(!confirm('Delete this saved bill?')) return;
+  state.bills=state.bills.filter(b=>b.id!==id);
+  save(); render();
+}
+
+function saveBill(){
+  const valid=state.billRows.filter(r=>r.item);
+  if(!valid.length){alert('Add at least one item.');return;}
+  if(!state.billGroups) state.billGroups=[];
+  if(!state.nextCustomerId) state.nextCustomerId=1;
+
+  const groupId=Date.now();
+  const customerId=state.nextCustomerId++;
+  const billIds=[];
+  let totalAmt=0,totalDisc=0,totalFinal=0;
+  const items=[];
+
+  const paymentLabel=document.getElementById('billPaymentSelect').value||'Cash';
+
+  valid.forEach(row=>{
+    const stk=state.stock.find(s=>s.name===row.item);
+    if(!stk)return;
+    const amt=stk.price*row.qty;
+    const discAmt=Number(row.discAmt)||0;
+    const final=Math.max(0,amt-discAmt);
+    const billId=state.nextBillId++;
+    state.bills.push({id:billId,item:row.item,qty:row.qty,amount:amt,discAmt,payment:paymentLabel,final,groupId,customerId});
+    billIds.push(billId);
+    totalAmt+=amt; totalDisc+=discAmt; totalFinal+=final;
+    items.push({item:row.item,qty:row.qty,unitPrice:stk.price,amount:amt,discAmt,final,payment:paymentLabel});
+  });
+
+  const group={groupId,customerId,billIds,items,payment:paymentLabel,totalAmt,totalDisc,totalFinal,date:new Date().toLocaleString('en-IN'),ts:Date.now()};
+  state.billGroups.push(group);
+
+  // Save to history page
+  if(!state.history) state.history=[];
+  state.history.unshift({...group, type:'bill'});
+
+  state.billRows=[{id:Date.now(),item:'',qty:1,discAmt:0,payment:'Cash'}];
+  save(); render();
+  alert(`Bill saved! Customer ID: CUST-${String(customerId).padStart(3,'0')}`);
+}
+
+/* STOCK */
+function renderStock(){
+  document.getElementById('stockBody').innerHTML=state.stock.map(s=>{
+    const curr=currentStock(s);
+    const isLow=curr<s.min;
+    const isDanger=curr<=0;
+    let badge=isDanger?'<span class="badge-low">⚠ Out of Stock</span>':isLow?'<span class="badge-warn">⚠ Low</span>':'<span class="badge-ok">✓ OK</span>';
+    return `<tr class="${isLow?'row-accent':''}">
+      <td><input type="checkbox" ${s.restock?'checked':''} onchange="toggleRestock(${s.id},this.checked)"></td>
+      <td><input type="text" class="stock-name-input" value="${s.name}" onchange="updateStockName(${s.id},this.value)" style="min-width:110px"></td>
+      <td><input type="number" value="${s.price}" style="width:72px" onchange="updateStock(${s.id},'price',+this.value)"></td>
+      <td style="font-weight:600;color:${isDanger?'#DC2626':isLow?'#92400E':'var(--c1)'}">${curr}</td>
+      <td><input type="number" value="${s.initial}" style="width:72px" onchange="updateStock(${s.id},'initial',+this.value)"></td>
+      <td><input type="number" value="${s.min}" style="width:62px" onchange="updateStock(${s.id},'min',+this.value)"></td>
+      <td>${badge}</td>
+      <td><button class="btn-del" onclick="deleteStock(${s.id})">Delete</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function addStockRow(){
+  state.stock.push({id:state.nextId++,name:'New Item',price:0,initial:0,min:5,restock:false});
+  save(); renderStock();
+}
+function toggleRestock(id,val){const s=state.stock.find(x=>x.id===id);if(s){s.restock=val;}save();render();}
+function updateStock(id,field,val){const s=state.stock.find(x=>x.id===id);if(s){s[field]=val;}save();render();}
+function updateStockName(id,val){const s=state.stock.find(x=>x.id===id);if(s){s.name=val.trim()||s.name;}save();}
+function deleteStock(id){
+  if(!confirm('Delete this stock item?')) return;
+  state.stock=state.stock.filter(s=>s.id!==id);
+  save(); render();
+}
+function markRestocked(id,val){
+  const s=state.stock.find(x=>x.id===id);
+  if(s){s.restockDone=val;}
+  save(); renderRestock();
+}
+
+/* REPORT */
+function renderRestock(){
+  // Show only items flagged for restock OR low stock, AND not yet marked as restocked
+  const flagged=state.stock.filter(s=>(s.restock||currentStock(s)<s.min) && !s.restockDone);
+  document.getElementById('restockBody').innerHTML=flagged.length?flagged.map(s=>{
+    const curr=currentStock(s);
+    const toOrder=Math.max(0,s.min*2-curr);
+    const cost=toOrder*s.price;
+    const isDanger=curr<=0;
+    return `<tr>
+      <td>${isDanger?'<span class="danger-icon" style="font-size:18px">⚠</span>':'<span style="color:#92400E;font-size:16px">△</span>'}</td>
+      <td style="text-align:left;font-weight:600">${s.name}</td>
+      <td style="color:${isDanger?'#DC2626':'#92400E'};font-weight:600">${curr}</td>
+      <td>${s.min}</td>
+      <td>${toOrder}</td>
+      <td>Rs. ${cost.toFixed(2)}</td>
+      <td style="text-align:center">
+        <label style="display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer">
+          <input type="checkbox" ${s.restockDone?'checked':''} onchange="markRestocked(${s.id},this.checked)" style="width:17px;height:17px;accent-color:#059669">
+          <span style="font-size:12px;color:${s.restockDone?'#059669':'#92400E'};font-weight:600">${s.restockDone?'Done':'Pending'}</span>
+        </label>
+      </td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="7" style="color:var(--text-secondary);font-style:italic;padding:14px;text-align:center">✅ All items are restocked or no items flagged</td></tr>';
+
+  const total=state.bills.reduce((s,b)=>s+b.final,0);
+  const cash=state.bills.filter(b=>b.payment==='Cash').reduce((s,b)=>s+b.final,0);
+  const upi=state.bills.filter(b=>b.payment==='UPI').reduce((s,b)=>s+b.final,0);
+  const disc=state.bills.reduce((s,b)=>s+b.discAmt,0);
+  document.getElementById('reportBody').innerHTML=[
+    ['Total Cash Revenue',`Rs. ${cash.toFixed(2)}`],
+    ['Total UPI Revenue',`Rs. ${upi.toFixed(2)}`],
+    ['Total Revenue (All Modes)',`Rs. ${total.toFixed(2)}`],
+    ['Total Discounts Given',`Rs. ${disc.toFixed(2)}`],
+    ['Number of Bills Raised',''+state.bills.length],
+  ].map(([k,v])=>`<tr><td style="text-align:left;color:var(--text-secondary)">${k}</td><td style="font-weight:600;color:var(--c1)">${v}</td></tr>`).join('');
+}
+
+/* HISTORY PAGE */
+function renderHistory(){
+  const container=document.getElementById('historyBillList');
+  if(!container) return;
+  const allHistory=(state.history||[]).filter(h=>h.type==='bill'||h.customerId);
+  if(!allHistory.length){
+    container.innerHTML='<p class="no-data" style="padding:16px">No bills saved yet. Save a bill to see it here.</p>';
+    return;
+  }
+  container.innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:14px">
+    <thead><tr>
+      <th style="background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;padding:9px 11px;text-align:center">#</th>
+      <th style="background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;padding:9px 11px;text-align:center">Customer ID</th>
+      <th style="background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;padding:9px 11px;text-align:center">Date</th>
+      <th style="background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;padding:9px 11px;text-align:center">Payment</th>
+      <th style="background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;padding:9px 11px;text-align:center">Total Amount</th>
+    </tr></thead>
+    <tbody>
+    ${allHistory.map((h,i)=>{
+      const tag=h.payment==='Cash'?'tag-cash':h.payment==='UPI'?'tag-upi':'';
+      return `<tr style="${i%2===1?'background:#FAF8FF':''}">
+        <td style="padding:8px 11px;text-align:center;border-bottom:1px solid #EDE9FE">${i+1}</td>
+        <td style="padding:8px 11px;text-align:center;border-bottom:1px solid #EDE9FE;font-weight:600;color:var(--c2)">#CUST-${String(h.customerId).padStart(3,'0')}</td>
+        <td style="padding:8px 11px;text-align:center;border-bottom:1px solid #EDE9FE;font-size:12px;color:var(--text-secondary)">${h.date||''}</td>
+        <td style="padding:8px 11px;text-align:center;border-bottom:1px solid #EDE9FE"><span class="${tag}">${h.payment||'—'}</span></td>
+        <td style="padding:8px 11px;text-align:center;border-bottom:1px solid #EDE9FE">
+          <button onclick="showBillDetail(${h.groupId})" style="background:none;border:none;color:var(--c2);font-weight:700;font-family:var(--font-mono);font-size:14px;cursor:pointer;text-decoration:underline;padding:0" title="Click to view purchase details">${fmtRs(h.totalFinal)}</button>
+        </td>
+      </tr>`;
+    }).join('')}
+    </tbody>
+  </table>`;
+}
+
+function showBillDetail(groupId){
+  const h=(state.history||[]).find(x=>x.groupId===groupId);
+  if(!h){alert('Bill not found.');return;}
+  _renderBillDetailModal(h);
+}
+function closeBillDetailModal(){document.getElementById('billDetailModal').classList.remove('open');}
+function closeBillDetail(e){if(e.target===document.getElementById('billDetailModal'))closeBillDetailModal();}
+
+/* PURCHASE MODAL */
+function openPurchaseModal(){
+  document.getElementById('purchaseAmt').value='';
+  document.getElementById('purchaseModal').classList.add('open');
+  setTimeout(()=>document.getElementById('purchaseAmt').focus(),100);
+}
+function closePurchaseModal(){document.getElementById('purchaseModal').classList.remove('open');}
+function savePurchase(){
+  const amt=parseFloat(document.getElementById('purchaseAmt').value)||0;
+  if(amt<=0){alert('Please enter a valid amount.');return;}
+  state.purchases.push({id:Date.now(),amt});
+  save(); render();
+  closePurchaseModal();
+}
+
+/* EXPORT TO EXCEL (CSV) */
+function exportToExcel(){
+  const rows=[['GenZ Petty Shop - Daily Report'],['Date',new Date().toLocaleDateString('en-IN')],[''],['BILLS TODAY'],['#','Item','Qty','Amount','Discount','Payment','Final']];
+  state.bills.forEach((b,i)=>rows.push([i+1,b.item,b.qty,b.amount.toFixed(2),b.discAmt.toFixed(2),b.payment,b.final.toFixed(2)]));
+  const total=state.bills.reduce((s,b)=>s+b.final,0);
+  const disc=state.bills.reduce((s,b)=>s+b.discAmt,0);
+  rows.push(['','','','','','Total',total.toFixed(2)]);
+  rows.push(['','','','','','Discounts',disc.toFixed(2)]);
+  rows.push([''],['STOCK'],['Item','Price','Current Stock','Min Level','Status']);
+  state.stock.forEach(s=>{
+    const curr=currentStock(s);
+    rows.push([s.name,s.price,curr,s.min,curr<=0?'Out of Stock':curr<s.min?'Low':'OK']);
+  });
+  if(state.purchases&&state.purchases.length){
+    rows.push([''],['PURCHASES'],['Date','Item','Amount','Notes']);
+    state.purchases.forEach(p=>rows.push([p.date,p.item,p.amt,p.note||'']));
+  }
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`GenZShop_${new Date().toLocaleDateString('en-IN').replace(/\//g,'-')}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ONE CLICK SHARE */
+function sharePage(){
+  const activePageEl=document.querySelector('.page.active');
+  const pageTitle=document.querySelector('.tab.active')?.textContent?.trim()||'GenZ Petty Shop';
+  const shopName='GenZ Petty Shop';
+  const dateText=document.getElementById('dateStr')?.textContent||'';
+  const pageSnapshot=activePageEl?activePageEl.innerHTML:'';
+
+  const shareHTML=`<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>${shopName} — ${pageTitle}</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Outfit',sans-serif}
+body{background:#F5F0FF;color:#1E0050}
+:root{--c1:#2D0A6B;--c2:#7C3AED;--c3:#A855F7;--white:#fff;--border:1px solid #DDD6FE}
+.topbar{background:linear-gradient(135deg,#2D0A6B,#7C3AED);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+.topbar h1{font-size:18px;font-weight:700}
+.badge-view{background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.4);color:#fff;padding:4px 14px;border-radius:8px;font-size:12px;font-weight:600}
+.page-content{padding:18px}
+.sec-title{background:linear-gradient(90deg,#2D0A6B,#7C3AED);color:#fff;padding:9px 16px;font-size:14px;font-weight:600;border-radius:8px 8px 0 0;margin-top:18px}
+.card{background:#fff;border:1px solid #DDD6FE;border-radius:0 0 12px 12px;overflow:hidden;box-shadow:0 2px 12px rgba(124,58,237,0.10)}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.metric,.purchase-metric{background:#fff;border:1px solid #DDD6FE;border-radius:12px;padding:14px 16px;box-shadow:0 2px 12px rgba(124,58,237,0.10)}
+.purchase-metric{background:linear-gradient(135deg,#4C1D95,#7C3AED);color:#fff}
+.metric-label{font-size:12px;color:#6B5B8A;margin-bottom:5px;font-weight:500;text-transform:uppercase;letter-spacing:.5px}
+.purchase-metric .metric-label{color:rgba(255,255,255,0.8)}
+.metric-value{font-size:22px;font-weight:700;color:#2D0A6B;font-family:'Space Mono',monospace}
+.metric-value.accent{color:#7C3AED}
+.purchase-metric .metric-value{color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:linear-gradient(90deg,#2D0A6B,#7C3AED);color:#fff;padding:9px 11px;text-align:center;font-weight:600;font-size:13px}
+td{padding:8px 11px;text-align:center;border-bottom:1px solid #EDE9FE;color:#1E0050}
+tr:nth-child(even) td{background:#FAF8FF}
+.badge-ok{background:#ECFDF5;color:#065F46;font-size:12px;padding:3px 10px;border-radius:20px;display:inline-block}
+.badge-low{background:#FEF2F2;color:#991B1B;font-size:12px;padding:3px 10px;border-radius:20px;display:inline-block}
+.badge-warn{background:#FFFBEB;color:#92400E;font-size:12px;padding:3px 10px;border-radius:20px;display:inline-block}
+.tag-cash{background:#ECFDF5;color:#065F46;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.tag-upi{background:#EFF6FF;color:#1E40AF;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.history-day{background:#fff;border:1px solid #DDD6FE;border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.history-day-header{font-weight:600;color:#2D0A6B;margin-bottom:8px;font-size:15px}
+.history-stats{display:flex;gap:20px;flex-wrap:wrap}
+.history-stat{font-size:13px;color:#6B5B8A}
+.history-stat span{color:#7C3AED;font-weight:700;font-family:'Space Mono',monospace}
+.no-data{color:#6B5B8A;font-style:italic;padding:14px;text-align:center}
+/* HIDE ALL interactive/action elements */
+button,.btn,.btn-del,.btn-sm,.btn-ghost,.export-btn,.purchase-add-btn,
+input[type=checkbox],[onclick]{pointer-events:none}
+button,.btn,.btn-del,.btn-sm,.btn-ghost,.export-btn,.purchase-add-btn{display:none!important}
+input[type=text],input[type=number],select{pointer-events:none;background:#F5F0FF;border:1px solid #DDD6FE;border-radius:8px;padding:5px 8px;font-size:14px;color:#1E0050;width:auto}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div><h1>🛒 ${shopName}</h1><div style="font-size:12px;opacity:.7;margin-top:2px">${dateText}</div></div>
+  <span class="badge-view">📋 View Only — ${pageTitle}</span>
+</div>
+<div class="page-content">${pageSnapshot}</div>
+</body></html>`;
+
+  // Download as HTML file for easy sharing
+  const blob=new Blob([shareHTML],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+
+  // Try native Web Share with file if supported
+  if(navigator.canShare&&navigator.canShare({files:[new File([blob],'GenZShop_Share.html',{type:'text/html'})]})){
+    const file=new File([blob],'GenZShop_Share.html',{type:'text/html'});
+    navigator.share({title:`${shopName} — ${pageTitle}`,files:[file]}).catch(()=>{
+      _openShareWindow(url);
+    });
+  } else if(navigator.share){
+    // Share the blob URL (works on mobile browsers)
+    navigator.share({title:`${shopName} — ${pageTitle}`,text:`View the ${pageTitle} of GenZ Petty Shop`,url:window.location.href}).catch(()=>{
+      _openShareWindow(url);
+    });
+  } else {
+    _openShareWindow(url);
+  }
+}
+
+function _openShareWindow(url){
+  const w=window.open(url,'_blank');
+  if(!w){
+    // If popup blocked, download it
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='GenZShop_Share.html';
+    a.click();
+    alert('Share file downloaded! Send it to anyone — it opens as a view-only page.');
+  } else {
+    // Also offer download
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='GenZShop_Share.html';
+    a.style.display='none';
+    document.body.appendChild(a);
+    setTimeout(()=>{a.click();document.body.removeChild(a);URL.revokeObjectURL(url);},600);
+  }
+}
+
+/* PARTICULAR INPUT — alphabet filter via datalist */
+function onParticularInput(id, val){
+  const dl=document.getElementById('stockDatalist');
+  if(dl){
+    const filtered=val?state.stock.filter(s=>s.name.toLowerCase().startsWith(val.toLowerCase())):state.stock;
+    dl.innerHTML=filtered.map(s=>`<option value="${s.name}">${s.name} — Rs.${s.price}</option>`).join('');
+  }
+}
+
+function onParticularChange(id, val){
+  const r=state.billRows.find(r=>r.id===id);
+  if(r){
+    const match=state.stock.find(s=>s.name===val);
+    if(match||val===''){r.item=val;renderBilling();}
+  }
+}
+
+/* TAB KEYBOARD NAVIGATION */
+function tabKeyNav(event, currentIdx){
+  const tabs=document.querySelectorAll('.tab');
+  if(event.key==='ArrowRight'||event.key==='ArrowDown'){
+    event.preventDefault();
+    const next=(currentIdx+1)%tabs.length;
+    showPage(next); tabs[next].focus();
+  } else if(event.key==='ArrowLeft'||event.key==='ArrowUp'){
+    event.preventDefault();
+    const prev=(currentIdx-1+tabs.length)%tabs.length;
+    showPage(prev); tabs[prev].focus();
+  }
+}
+
+/* BILL INPUT KEYBOARD NAV (Enter moves to next field/row) */
+function billInputKeyNav(event, rowIdx, field){
+  if(event.key==='Enter'){
+    event.preventDefault();
+    const rows=document.getElementById('billBody').querySelectorAll('tr');
+    if(field==='particular'){
+      const qtyInput=rows[rowIdx]&&rows[rowIdx].querySelector('input[type=number]');
+      if(qtyInput) qtyInput.focus();
+    } else if(field==='qty'){
+      const discInput=rows[rowIdx]&&rows[rowIdx].querySelectorAll('input')[1];
+      if(discInput) discInput.focus();
+    } else if(field==='disc'){
+      if(rowIdx+1<rows.length){
+        const nextInput=rows[rowIdx+1]&&rows[rowIdx+1].querySelector('input[type=text]');
+        if(nextInput) nextInput.focus();
+      } else {
+        addBillRow();
+        setTimeout(()=>{
+          const newRows=document.getElementById('billBody').querySelectorAll('tr');
+          const last=newRows[newRows.length-1];
+          if(last) last.querySelector('input[type=text]')?.focus();
+        },80);
+      }
+    }
+  }
+}
+
+/* SHOW BILL DETAIL from billing history (today's bills) */
+function showBillDetailByGroup(groupId){
+  const g=(state.billGroups||[]).find(x=>x.groupId===groupId);
+  if(!g){alert('Bill not found.');return;}
+  _renderBillDetailModal(g);
+}
+
+function _renderBillDetailModal(h){
+  const rows=h.items.map((it,i)=>`<tr style="${i%2===1?'background:#FAF8FF':''}">
+    <td style="padding:6px 10px;border-bottom:1px solid #EDE9FE;text-align:left">${it.item}</td>
+    <td style="padding:6px 10px;border-bottom:1px solid #EDE9FE;text-align:center">${it.qty}</td>
+    <td style="padding:6px 10px;border-bottom:1px solid #EDE9FE;text-align:center">Rs. ${it.unitPrice}</td>
+    <td style="padding:6px 10px;border-bottom:1px solid #EDE9FE;text-align:center">${fmtRs(it.amount)}</td>
+    <td style="padding:6px 10px;border-bottom:1px solid #EDE9FE;text-align:center">${fmtRs(it.discAmt)}</td>
+    <td style="padding:6px 10px;border-bottom:1px solid #EDE9FE;text-align:center;font-weight:600;color:var(--c1)">${fmtRs(it.final)}</td>
+  </tr>`).join('');
+  const tag=h.payment==='Cash'?'tag-cash':h.payment==='UPI'?'tag-upi':'';
+  document.getElementById('billDetailContent').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <div style="font-size:15px;font-weight:700;color:var(--c2)">#CUST-${String(h.customerId).padStart(3,'0')}</div>
+      <div style="font-size:12px;color:var(--text-secondary)">${h.date||''}</div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px">
+      <thead><tr>
+        <th style="background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;padding:7px 10px;text-align:left">Item</th>
+        <th style="background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;padding:7px 10px;text-align:center">Qty</th>
+        <th style="background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;padding:7px 10px;text-align:center">Unit Price</th>
+        <th style="background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;padding:7px 10px;text-align:center">Amount</th>
+        <th style="background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;padding:7px 10px;text-align:center">Disc</th>
+        <th style="background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;padding:7px 10px;text-align:center">Final</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px;background:var(--c5);border-radius:var(--border-radius-md)">
+      <div>Payment: <span class="${tag}" style="font-size:13px">${h.payment}</span></div>
+      ${(h.totalDisc||0)>0?`<div style="font-size:13px;color:var(--text-secondary)">Discount: <b>Rs. ${(h.totalDisc||0).toFixed(2)}</b></div>`:''}
+      <div style="font-size:16px;font-weight:700;color:var(--c2);font-family:var(--font-mono)">Total: ${fmtRs(h.totalFinal)}</div>
+    </div>`;
+  document.getElementById('billDetailModal').classList.add('open');
+}
+
+/* PRINT BILL DETAIL from modal */
+function printBillDetail(){
+  const content=document.getElementById('billDetailContent').innerHTML;
+  const w=window.open('','_blank','width=420,height=600');
+  w.document.write(`<!DOCTYPE html><html><head>
+    <meta charset="UTF-8"><title>Bill — GenZ Petty Shop</title>
+    <style>
+      body{font-family:'Segoe UI',Arial,sans-serif;font-size:13px;padding:20px;color:#1E0050;max-width:400px;margin:0 auto}
+      h2{text-align:center;color:#2D0A6B;margin-bottom:4px;font-size:16px}
+      .sub{text-align:center;font-size:11px;color:#6B5B8A;margin-bottom:14px}
+      table{width:100%;border-collapse:collapse;font-size:12px}
+      th{background:#2D0A6B;color:#fff;padding:6px 8px;text-align:center}
+      td{padding:5px 8px;border-bottom:1px solid #EDE9FE;text-align:center}
+      tr:nth-child(even) td{background:#FAF8FF}
+      .tag-cash{background:#ECFDF5;color:#065F46;padding:2px 8px;border-radius:10px;font-size:11px}
+      .tag-upi{background:#EFF6FF;color:#1E40AF;padding:2px 8px;border-radius:10px;font-size:11px}
+      .footer-box{margin-top:12px;padding:10px;background:#F5F0FF;border-radius:8px;font-size:12px}
+      .total{font-size:15px;font-weight:700;color:#7C3AED}
+      .divider{border:none;border-top:1px dashed #DDD6FE;margin:12px 0}
+      @media print{body{padding:10px}}
+    </style>
+  </head><body>
+    <h2>🛒 GenZ Petty Shop</h2>
+    <div class="sub">Bill Receipt · ${new Date().toLocaleString('en-IN')}</div>
+    <hr class="divider">
+    ${content}
+    <div style="text-align:center;margin-top:18px;font-size:11px;color:#6B5B8A">Thank you for shopping! 🙏</div>
+    <script>window.onload=function(){window.print();window.onafterprint=function(){window.close();}}<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
+/* PRINT CURRENT (unsaved) BILL */
+function printCurrentBill(){
+  const valid=state.billRows.filter(r=>r.item);
+  if(!valid.length){alert('Add at least one item to print.');return;}
+  let rows='',totAmt=0,totDisc=0,totFinal=0;
+  valid.forEach((row,i)=>{
+    const stk=state.stock.find(s=>s.name===row.item);
+    if(!stk)return;
+    const amt=stk.price*row.qty;
+    const discAmt=Number(row.discAmt)||0;
+    const final=Math.max(0,amt-discAmt);
+    totAmt+=amt; totDisc+=discAmt; totFinal+=final;
+    rows+=`<tr style="${i%2===1?'background:#FAF8FF':''}">
+      <td style="text-align:left">${row.item}</td>
+      <td>${row.qty}</td>
+      <td>Rs. ${stk.price}</td>
+      <td>Rs. ${amt.toFixed(2)}</td>
+      <td>Rs. ${discAmt.toFixed(2)}</td>
+      <td style="font-weight:600">Rs. ${final.toFixed(2)}</td>
+    </tr>`;
+  });
+  const payment=document.getElementById('billPaymentSelect').value||'Cash';
+  const payTag=payment==='Cash'?'<span class="tag-cash">Cash</span>':'<span class="tag-upi">UPI</span>';
+  const w=window.open('','_blank','width=420,height=600');
+  w.document.write(`<!DOCTYPE html><html><head>
+    <meta charset="UTF-8"><title>Bill — GenZ Petty Shop</title>
+    <style>
+      body{font-family:'Segoe UI',Arial,sans-serif;font-size:13px;padding:20px;color:#1E0050;max-width:400px;margin:0 auto}
+      h2{text-align:center;color:#2D0A6B;margin-bottom:4px;font-size:16px}
+      .sub{text-align:center;font-size:11px;color:#6B5B8A;margin-bottom:14px}
+      table{width:100%;border-collapse:collapse;font-size:12px}
+      th{background:#2D0A6B;color:#fff;padding:6px 8px;text-align:center}
+      td{padding:5px 8px;border-bottom:1px solid #EDE9FE;text-align:center}
+      tr:nth-child(even) td{background:#FAF8FF}
+      .tag-cash{background:#ECFDF5;color:#065F46;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+      .tag-upi{background:#EFF6FF;color:#1E40AF;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+      .footer-box{margin-top:12px;padding:10px;background:#F5F0FF;border-radius:8px;font-size:12px}
+      .total{font-size:15px;font-weight:700;color:#7C3AED}
+      .divider{border:none;border-top:1px dashed #DDD6FE;margin:12px 0}
+      @media print{body{padding:10px}}
+    </style>
+  </head><body>
+    <h2>🛒 GenZ Petty Shop</h2>
+    <div class="sub">Bill Draft · ${new Date().toLocaleString('en-IN')}</div>
+    <hr class="divider">
+    <table>
+      <thead><tr><th style="text-align:left">Item</th><th>Qty</th><th>Unit</th><th>Amount</th><th>Disc</th><th>Final</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="footer-box">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>Payment:</span>${payTag}</div>
+      ${totDisc>0?`<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>Discount:</span><span>Rs. ${totDisc.toFixed(2)}</span></div>`:''}
+      <div style="display:flex;justify-content:space-between" class="total"><span>Total:</span><span>Rs. ${totFinal.toFixed(2)}</span></div>
+    </div>
+    <div style="text-align:center;margin-top:14px;font-size:11px;color:#6B5B8A">Thank you for shopping! 🙏</div>
+    <script>window.onload=function(){window.print();window.onafterprint=function(){window.close();}}<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
+render();
+</script>
+</body>
+</html>
